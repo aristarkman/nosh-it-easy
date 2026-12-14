@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const SITE_URL = "https://nosh-it-easy.lovable.app";
 
-const PUBLIC_PATHS = ["/", "/menu", "/order-type", "/login", "/signup", "/privacy", "/terms"];
+const PUBLIC_PATHS = ["/", "/menu", "/order-type", "/login", "/signup", "/gift-cards", "/privacy", "/terms"];
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

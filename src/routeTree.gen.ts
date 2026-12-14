@@ -16,6 +16,7 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as DispatchRouteImport } from './routes/dispatch'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GiftCardsRouteImport } from './routes/gift-cards'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MenuRouteImport } from './routes/menu'
@@ -37,6 +38,7 @@ import { Route as AdminBiyoRouteImport } from './routes/admin.biyo'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminClosuresRouteImport } from './routes/admin.closures'
 import { Route as AdminDriversRouteImport } from './routes/admin.drivers'
+import { Route as AdminGiftCardsRouteImport } from './routes/admin.gift-cards'
 import { Route as AdminHoursRouteImport } from './routes/admin.hours'
 import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminMarketingContactsRouteImport } from './routes/admin.marketing-contacts'
@@ -50,6 +52,7 @@ import { Route as AdminStaffRouteImport } from './routes/admin.staff'
 import { Route as AdminThrottleRouteImport } from './routes/admin.throttle'
 import { Route as AdminZonesRouteImport } from './routes/admin.zones'
 import { Route as ConfirmationOrderIdRouteImport } from './routes/confirmation.$orderId'
+import { Route as GiftCardTokenRouteImport } from './routes/gift-card.$token'
 import { Route as ItemSlugRouteImport } from './routes/item.$slug'
 import { Route as StaffLoginRouteImport } from './routes/staff.login'
 import { Route as WelcomeAddressRouteImport } from './routes/welcome.address'
@@ -96,6 +99,11 @@ const DispatchRoute = DispatchRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiftCardsRoute = GiftCardsRouteImport.update({
+  id: '/gift-cards',
+  path: '/gift-cards',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -205,6 +213,11 @@ const AdminDriversRoute = AdminDriversRouteImport.update({
   path: '/drivers',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminGiftCardsRoute = AdminGiftCardsRouteImport.update({
+  id: '/gift-cards',
+  path: '/gift-cards',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminHoursRoute = AdminHoursRouteImport.update({
   id: '/hours',
   path: '/hours',
@@ -268,6 +281,11 @@ const AdminZonesRoute = AdminZonesRouteImport.update({
 const ConfirmationOrderIdRoute = ConfirmationOrderIdRouteImport.update({
   id: '/confirmation/$orderId',
   path: '/confirmation/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GiftCardTokenRoute = GiftCardTokenRouteImport.update({
+  id: '/gift-card/$token',
+  path: '/gift-card/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ItemSlugRoute = ItemSlugRouteImport.update({
@@ -346,6 +364,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/dispatch': typeof DispatchRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/gift-cards': typeof GiftCardsRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/menu': typeof MenuRoute
@@ -366,6 +385,7 @@ export interface FileRoutesByFullPath {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/closures': typeof AdminClosuresRoute
   '/admin/drivers': typeof AdminDriversRoute
+  '/admin/gift-cards': typeof AdminGiftCardsRoute
   '/admin/hours': typeof AdminHoursRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-contacts': typeof AdminMarketingContactsRoute
@@ -379,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/admin/throttle': typeof AdminThrottleRoute
   '/admin/zones': typeof AdminZonesRoute
   '/confirmation/$orderId': typeof ConfirmationOrderIdRoute
+  '/gift-card/$token': typeof GiftCardTokenRoute
   '/item/$slug': typeof ItemSlugRoute
   '/staff/login': typeof StaffLoginRoute
   '/welcome/address': typeof WelcomeAddressRoute
@@ -400,6 +421,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/dispatch': typeof DispatchRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/gift-cards': typeof GiftCardsRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/menu': typeof MenuRoute
@@ -420,6 +442,7 @@ export interface FileRoutesByTo {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/closures': typeof AdminClosuresRoute
   '/admin/drivers': typeof AdminDriversRoute
+  '/admin/gift-cards': typeof AdminGiftCardsRoute
   '/admin/hours': typeof AdminHoursRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-contacts': typeof AdminMarketingContactsRoute
@@ -433,6 +456,7 @@ export interface FileRoutesByTo {
   '/admin/throttle': typeof AdminThrottleRoute
   '/admin/zones': typeof AdminZonesRoute
   '/confirmation/$orderId': typeof ConfirmationOrderIdRoute
+  '/gift-card/$token': typeof GiftCardTokenRoute
   '/item/$slug': typeof ItemSlugRoute
   '/staff/login': typeof StaffLoginRoute
   '/welcome/address': typeof WelcomeAddressRoute
@@ -456,6 +480,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/dispatch': typeof DispatchRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/gift-cards': typeof GiftCardsRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/menu': typeof MenuRoute
@@ -476,6 +501,7 @@ export interface FileRoutesById {
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/closures': typeof AdminClosuresRoute
   '/admin/drivers': typeof AdminDriversRoute
+  '/admin/gift-cards': typeof AdminGiftCardsRoute
   '/admin/hours': typeof AdminHoursRoute
   '/admin/marketing': typeof AdminMarketingRoute
   '/admin/marketing-contacts': typeof AdminMarketingContactsRoute
@@ -489,6 +515,7 @@ export interface FileRoutesById {
   '/admin/throttle': typeof AdminThrottleRoute
   '/admin/zones': typeof AdminZonesRoute
   '/confirmation/$orderId': typeof ConfirmationOrderIdRoute
+  '/gift-card/$token': typeof GiftCardTokenRoute
   '/item/$slug': typeof ItemSlugRoute
   '/staff/login': typeof StaffLoginRoute
   '/welcome/address': typeof WelcomeAddressRoute
@@ -513,6 +540,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dispatch'
     | '/forgot-password'
+    | '/gift-cards'
     | '/login'
     | '/mcp'
     | '/menu'
@@ -533,6 +561,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/closures'
     | '/admin/drivers'
+    | '/admin/gift-cards'
     | '/admin/hours'
     | '/admin/marketing'
     | '/admin/marketing-contacts'
@@ -546,6 +575,7 @@ export interface FileRouteTypes {
     | '/admin/throttle'
     | '/admin/zones'
     | '/confirmation/$orderId'
+    | '/gift-card/$token'
     | '/item/$slug'
     | '/staff/login'
     | '/welcome/address'
@@ -567,6 +597,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dispatch'
     | '/forgot-password'
+    | '/gift-cards'
     | '/login'
     | '/mcp'
     | '/menu'
@@ -587,6 +618,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/closures'
     | '/admin/drivers'
+    | '/admin/gift-cards'
     | '/admin/hours'
     | '/admin/marketing'
     | '/admin/marketing-contacts'
@@ -600,6 +632,7 @@ export interface FileRouteTypes {
     | '/admin/throttle'
     | '/admin/zones'
     | '/confirmation/$orderId'
+    | '/gift-card/$token'
     | '/item/$slug'
     | '/staff/login'
     | '/welcome/address'
@@ -622,6 +655,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/dispatch'
     | '/forgot-password'
+    | '/gift-cards'
     | '/login'
     | '/mcp'
     | '/menu'
@@ -642,6 +676,7 @@ export interface FileRouteTypes {
     | '/admin/categories'
     | '/admin/closures'
     | '/admin/drivers'
+    | '/admin/gift-cards'
     | '/admin/hours'
     | '/admin/marketing'
     | '/admin/marketing-contacts'
@@ -655,6 +690,7 @@ export interface FileRouteTypes {
     | '/admin/throttle'
     | '/admin/zones'
     | '/confirmation/$orderId'
+    | '/gift-card/$token'
     | '/item/$slug'
     | '/staff/login'
     | '/welcome/address'
@@ -678,6 +714,7 @@ export interface RootRouteChildren {
   CheckoutRoute: typeof CheckoutRoute
   DispatchRoute: typeof DispatchRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  GiftCardsRoute: typeof GiftCardsRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   MenuRoute: typeof MenuRoute
@@ -695,6 +732,7 @@ export interface RootRouteChildren {
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ConfirmationOrderIdRoute: typeof ConfirmationOrderIdRoute
+  GiftCardTokenRoute: typeof GiftCardTokenRoute
   ItemSlugRoute: typeof ItemSlugRoute
   StaffLoginRoute: typeof StaffLoginRoute
   WelcomeAddressRoute: typeof WelcomeAddressRoute
@@ -758,6 +796,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gift-cards': {
+      id: '/gift-cards'
+      path: '/gift-cards'
+      fullPath: '/gift-cards'
+      preLoaderRoute: typeof GiftCardsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -907,6 +952,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDriversRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/gift-cards': {
+      id: '/admin/gift-cards'
+      path: '/gift-cards'
+      fullPath: '/admin/gift-cards'
+      preLoaderRoute: typeof AdminGiftCardsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/hours': {
       id: '/admin/hours'
       path: '/hours'
@@ -996,6 +1048,13 @@ declare module '@tanstack/react-router' {
       path: '/confirmation/$orderId'
       fullPath: '/confirmation/$orderId'
       preLoaderRoute: typeof ConfirmationOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gift-card/$token': {
+      id: '/gift-card/$token'
+      path: '/gift-card/$token'
+      fullPath: '/gift-card/$token'
+      preLoaderRoute: typeof GiftCardTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/item/$slug': {
@@ -1090,6 +1149,7 @@ interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminClosuresRoute: typeof AdminClosuresRoute
   AdminDriversRoute: typeof AdminDriversRoute
+  AdminGiftCardsRoute: typeof AdminGiftCardsRoute
   AdminHoursRoute: typeof AdminHoursRoute
   AdminMarketingRoute: typeof AdminMarketingRoute
   AdminMarketingContactsRoute: typeof AdminMarketingContactsRoute
@@ -1110,6 +1170,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminClosuresRoute: AdminClosuresRoute,
   AdminDriversRoute: AdminDriversRoute,
+  AdminGiftCardsRoute: AdminGiftCardsRoute,
   AdminHoursRoute: AdminHoursRoute,
   AdminMarketingRoute: AdminMarketingRoute,
   AdminMarketingContactsRoute: AdminMarketingContactsRoute,
@@ -1135,6 +1196,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutRoute: CheckoutRoute,
   DispatchRoute: DispatchRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  GiftCardsRoute: GiftCardsRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   MenuRoute: MenuRoute,
@@ -1153,6 +1215,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ConfirmationOrderIdRoute: ConfirmationOrderIdRoute,
+  GiftCardTokenRoute: GiftCardTokenRoute,
   ItemSlugRoute: ItemSlugRoute,
   StaffLoginRoute: StaffLoginRoute,
   WelcomeAddressRoute: WelcomeAddressRoute,

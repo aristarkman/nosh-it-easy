@@ -22,6 +22,7 @@ import {
   Settings,
   Megaphone,
   Monitor,
+  Gift,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -43,6 +44,7 @@ const PRIMARY: NavItem[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/orders", label: "Orders", icon: ReceiptText },
   { to: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { to: "/admin/gift-cards", label: "Gift cards", icon: Gift, adminOnly: true },
 ];
 
 const GROUPS: NavGroup[] = [

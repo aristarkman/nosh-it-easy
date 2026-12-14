@@ -323,6 +323,81 @@ export type Database = {
         }
         Relationships: []
       }
+      gift_cards: {
+        Row: {
+          amount_cents: number
+          biyo_loaded_at: string | null
+          biyo_loaded_by: string | null
+          card_number: string
+          created_at: string
+          email_error: string | null
+          emailed_at: string | null
+          gift_message: string | null
+          id: string
+          paid_at: string | null
+          payment_meta: Json | null
+          payment_reference: string
+          purchaser_email: string
+          purchaser_name: string
+          purchaser_phone: string | null
+          recipient_email: string | null
+          recipient_name: string | null
+          source_site: string
+          status: string
+          view_token: string
+          void_reason: string | null
+          voided_at: string | null
+        }
+        Insert: {
+          amount_cents: number
+          biyo_loaded_at?: string | null
+          biyo_loaded_by?: string | null
+          card_number: string
+          created_at?: string
+          email_error?: string | null
+          emailed_at?: string | null
+          gift_message?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_meta?: Json | null
+          payment_reference: string
+          purchaser_email: string
+          purchaser_name: string
+          purchaser_phone?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          source_site?: string
+          status?: string
+          view_token: string
+          void_reason?: string | null
+          voided_at?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          biyo_loaded_at?: string | null
+          biyo_loaded_by?: string | null
+          card_number?: string
+          created_at?: string
+          email_error?: string | null
+          emailed_at?: string | null
+          gift_message?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_meta?: Json | null
+          payment_reference?: string
+          purchaser_email?: string
+          purchaser_name?: string
+          purchaser_phone?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          source_site?: string
+          status?: string
+          view_token?: string
+          void_reason?: string | null
+          voided_at?: string | null
+        }
+        Relationships: []
+      }
       ghl_order_contact_outbox: {
         Row: {
           attempts: number
