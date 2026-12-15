@@ -3,6 +3,7 @@ import { MapPin, Clock, Phone, ArrowRight } from "lucide-react";
 import { LOCATIONS, useOrder, type LocationId } from "@/lib/order-context";
 import { useStoreHours } from "@/lib/use-store-hours";
 import { HomeVanBanner } from "@/components/HomeVanBanner";
+import { GiftCardPurchase } from "@/components/gift-card-purchase";
 
 
 export const Route = createFileRoute("/")({
@@ -107,6 +108,25 @@ function LocationPick() {
           .
         </p>
       </div>
+
+      {/* Digital gift cards: bought right here, no click-through */}
+      <section id="gift-cards" className="border-t border-border bg-card/40">
+        <div className="mx-auto max-w-5xl px-4 py-14">
+          <div className="mb-8 text-center">
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
+              Give the gift of deli
+            </span>
+            <h2 className="mt-2 font-display text-4xl tracking-wide sm:text-5xl">
+              Digital gift cards
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+              Buy one right here. It is emailed instantly, ready to print, and good at both
+              locations with no expiration date and no fees.
+            </p>
+          </div>
+          <GiftCardPurchase />
+        </div>
+      </section>
     </div>
   );
 }
