@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { MapPin, Clock, Phone, ArrowRight, ArrowDown, Gift, Mail } from "lucide-react";
 import { LOCATIONS, useOrder, type LocationId } from "@/lib/order-context";
 import { useStoreHours } from "@/lib/use-store-hours";
@@ -31,6 +32,9 @@ function LocationPick() {
   const { setLocation, location } = useOrder();
   const { todayLabel, isOpenNow, loaded } = useStoreHours();
   const navigate = useNavigate();
+  // The delivery truck drives over the bottom of the screen; once someone
+  // turns to gift cards it gets out of the way of the form.
+  const [hideVan, setHideVan] = useState(false);
 
   const choose = (id: LocationId) => {
     setLocation(id);
@@ -39,7 +43,7 @@ function LocationPick() {
 
   return (
     <div>
-      <HomeVanBanner />
+      {!hideVan && <HomeVanBanner />}
 
       {/* Location chooser */}
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-14">
@@ -100,6 +104,7 @@ function LocationPick() {
           })}
           <a
             href="#gift-cards"
+            onClick={() => setHideVan(true)}
             className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-foreground p-6 text-left text-background transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[var(--shadow-pop)] sm:col-span-2 lg:col-span-1"
           >
             <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
@@ -134,7 +139,12 @@ function LocationPick() {
       </div>
 
       {/* Digital gift cards: bought right here, no click-through */}
-      <section id="gift-cards" className="scroll-mt-32 border-t border-border bg-card/40">
+      <section
+        id="gift-cards"
+        onPointerDownCapture={() => setHideVan(true)}
+        onFocusCapture={() => setHideVan(true)}
+        className="scroll-mt-32 border-t border-border bg-card/40"
+      >
         <div className="mx-auto max-w-5xl px-4 py-14">
           <div className="mb-8 text-center">
             <span className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
