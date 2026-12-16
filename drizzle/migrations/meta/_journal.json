@@ -22,6 +22,13 @@
       "when": 1797450785162,
       "tag": "0002_faster_staff_order_access_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797451566992,
+      "tag": "0003_nightly_completed_job_log_cleanup",
+      "breakpoints": true
     }
   ]
 }
