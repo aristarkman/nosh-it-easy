@@ -34,6 +34,7 @@ import { Route as WhenRouteImport } from './routes/when'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAnnouncementRouteImport } from './routes/admin.announcement'
 import { Route as AdminBiyoRouteImport } from './routes/admin.biyo'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminClosuresRouteImport } from './routes/admin.closures'
@@ -191,6 +192,11 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnnouncementRoute = AdminAnnouncementRouteImport.update({
+  id: '/announcement',
+  path: '/announcement',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBiyoRoute = AdminBiyoRouteImport.update({
@@ -381,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/when': typeof WhenRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/admin/announcement': typeof AdminAnnouncementRoute
   '/admin/biyo': typeof AdminBiyoRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/closures': typeof AdminClosuresRoute
@@ -438,6 +445,7 @@ export interface FileRoutesByTo {
   '/when': typeof WhenRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/admin/announcement': typeof AdminAnnouncementRoute
   '/admin/biyo': typeof AdminBiyoRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/closures': typeof AdminClosuresRoute
@@ -497,6 +505,7 @@ export interface FileRoutesById {
   '/when': typeof WhenRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/admin/announcement': typeof AdminAnnouncementRoute
   '/admin/biyo': typeof AdminBiyoRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/closures': typeof AdminClosuresRoute
@@ -557,6 +566,7 @@ export interface FileRouteTypes {
     | '/when'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/admin/announcement'
     | '/admin/biyo'
     | '/admin/categories'
     | '/admin/closures'
@@ -614,6 +624,7 @@ export interface FileRouteTypes {
     | '/when'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/admin/announcement'
     | '/admin/biyo'
     | '/admin/categories'
     | '/admin/closures'
@@ -672,6 +683,7 @@ export interface FileRouteTypes {
     | '/when'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/admin/announcement'
     | '/admin/biyo'
     | '/admin/categories'
     | '/admin/closures'
@@ -924,6 +936,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/announcement': {
+      id: '/admin/announcement'
+      path: '/announcement'
+      fullPath: '/admin/announcement'
+      preLoaderRoute: typeof AdminAnnouncementRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/biyo': {
       id: '/admin/biyo'
       path: '/biyo'
@@ -1145,6 +1164,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAnnouncementRoute: typeof AdminAnnouncementRoute
   AdminBiyoRoute: typeof AdminBiyoRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminClosuresRoute: typeof AdminClosuresRoute
@@ -1166,6 +1186,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnnouncementRoute: AdminAnnouncementRoute,
   AdminBiyoRoute: AdminBiyoRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminClosuresRoute: AdminClosuresRoute,

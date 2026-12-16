@@ -3,6 +3,7 @@ import { ShoppingBag, MapPin, Phone, User, ShoppingCart, Gift } from "lucide-rea
 import { useOrder, LOCATIONS } from "@/lib/order-context";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import logo from "@/assets/kosher-nosh-logo.png";
+import { AnnouncementBar } from "@/components/announcement-bar";
 
 
 export function SiteHeader() {
@@ -15,12 +16,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-background print:hidden">
-      {/* Announcement bar — koshernosh.com style */}
-      <div className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-2 text-center text-xs font-semibold tracking-wide sm:text-sm">
-          🥳 OUR CRESSKILL STORE IS NOW OPEN 9:00AM ON SATURDAY &amp; SUNDAY!
-        </div>
-      </div>
+      <AnnouncementBar />
 
       <div className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
