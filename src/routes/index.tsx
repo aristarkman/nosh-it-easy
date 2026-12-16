@@ -1,10 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { MapPin, Clock, Phone, ArrowRight, ArrowDown, Gift, Mail } from "lucide-react";
+import { MapPin, Clock, Phone, ArrowRight, Gift, Mail } from "lucide-react";
 import { LOCATIONS, useOrder, type LocationId } from "@/lib/order-context";
 import { useStoreHours } from "@/lib/use-store-hours";
 import { HomeVanBanner } from "@/components/HomeVanBanner";
-import { GiftCardPurchase } from "@/components/gift-card-purchase";
 
 
 export const Route = createFileRoute("/")({
@@ -32,9 +30,6 @@ function LocationPick() {
   const { setLocation, location } = useOrder();
   const { todayLabel, isOpenNow, loaded } = useStoreHours();
   const navigate = useNavigate();
-  // The delivery truck drives over the bottom of the screen; once someone
-  // turns to gift cards it gets out of the way of the form.
-  const [hideVan, setHideVan] = useState(false);
 
   const choose = (id: LocationId) => {
     setLocation(id);
@@ -43,7 +38,7 @@ function LocationPick() {
 
   return (
     <div>
-      {!hideVan && <HomeVanBanner />}
+      <HomeVanBanner />
 
       {/* Location chooser */}
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-14">
@@ -102,9 +97,8 @@ function LocationPick() {
               </button>
             );
           })}
-          <a
-            href="#gift-cards"
-            onClick={() => setHideVan(true)}
+          <Link
+            to="/gift-cards"
             className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-foreground p-6 text-left text-background transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[var(--shadow-pop)] sm:col-span-2 lg:col-span-1"
           >
             <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
@@ -124,9 +118,9 @@ function LocationPick() {
             </ul>
             <div className="mt-auto flex items-center justify-between pt-6">
               <span className="text-sm font-bold uppercase tracking-wider">Buy a gift card</span>
-              <ArrowDown className="size-5 text-primary transition group-hover:translate-y-1" />
+              <ArrowRight className="size-5 text-primary transition group-hover:translate-x-1" />
             </div>
-          </a>
+          </Link>
         </section>
 
         <p className="mt-10 text-center text-xs text-muted-foreground">
@@ -137,30 +131,6 @@ function LocationPick() {
           .
         </p>
       </div>
-
-      {/* Digital gift cards: bought right here, no click-through */}
-      <section
-        id="gift-cards"
-        onPointerDownCapture={() => setHideVan(true)}
-        onFocusCapture={() => setHideVan(true)}
-        className="scroll-mt-32 border-t border-border bg-card/40"
-      >
-        <div className="mx-auto max-w-5xl px-4 py-14">
-          <div className="mb-8 text-center">
-            <span className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
-              Give the gift of deli
-            </span>
-            <h2 className="mt-2 font-display text-4xl tracking-wide sm:text-5xl">
-              Digital gift cards
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-              Buy one right here. It is emailed instantly, ready to print, and good at both
-              locations with no expiration date and no fees.
-            </p>
-          </div>
-          <GiftCardPurchase />
-        </div>
-      </section>
     </div>
   );
 }
