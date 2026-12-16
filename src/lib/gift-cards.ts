@@ -20,6 +20,15 @@ export const GIFT_CARD_TERMS = [
   "Lost or stolen cards will not be replaced.",
 ];
 
+/** How a caller paid for a card that staff issued from the admin screen. */
+export const MANUAL_PAYMENT_METHODS = {
+  terminal: "Card terminal",
+  cash: "Cash",
+  check: "Check",
+  comp: "Complimentary",
+} as const;
+export type ManualPaymentMethod = keyof typeof MANUAL_PAYMENT_METHODS;
+
 export function formatCents(cents: number): string {
   const dollars = cents / 100;
   return Number.isInteger(dollars) ? `$${dollars}` : `$${dollars.toFixed(2)}`;

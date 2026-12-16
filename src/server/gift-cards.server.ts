@@ -4,6 +4,8 @@ import { code128Widths } from "@/lib/code128";
 import {
   GIFT_CARD_SITE_LABEL,
   GIFT_CARD_TERMS,
+  MANUAL_PAYMENT_METHODS,
+  type ManualPaymentMethod,
   formatCardNumber,
   formatCents,
   type GiftCardSite,
@@ -62,7 +64,14 @@ export type GiftCardEmailRow = {
   recipient_email: string | null;
   gift_message: string | null;
   payment_reference: string;
+  payment_meta?: unknown;
 };
+
+function manualMethodLabel(meta: unknown): string | null {
+  const m = meta as { processor?: string; method?: string } | null | undefined;
+  if (m?.processor !== "manual") return null;
+  return MANUAL_PAYMENT_METHODS[m.method as ManualPaymentMethod] ?? "Other";
+}
 
 function cardEmailHtml(card: GiftCardEmailRow, intro: string): string {
   const url = giftCardUrl(card.view_token);
@@ -187,15 +196,18 @@ export async function sendGiftCardEmails(card: GiftCardEmailRow): Promise<void> 
   const intro = recipientEmail
     ? `Thank you, ${from}! Your ${amount} gift card was emailed to ${esc(card.recipient_name || recipientEmail)} (${esc(recipientEmail)}). A copy is below for your records. Payment reference: ${esc(card.payment_reference)}.`
     : `Thank you, ${from}! Here is your ${amount} gift card. Print it or forward this email to the person you're treating. Payment reference: ${esc(card.payment_reference)}.`;
-  try {
-    await resendSend({
-      to: card.purchaser_email,
-      subject: `Your ${amount} Kosher Nosh gift card`,
-      html: cardEmailHtml(card, intro),
-      text: cardEmailText(card, intro),
-    });
-  } catch (e) {
-    errors.push(`purchaser: ${e instanceof Error ? e.message : String(e)}`);
+  // Staff-issued cards may have no buyer email (phone callers).
+  if (card.purchaser_email) {
+    try {
+      await resendSend({
+        to: card.purchaser_email,
+        subject: `Your ${amount} Kosher Nosh gift card`,
+        html: cardEmailHtml(card, intro),
+        text: cardEmailText(card, intro),
+      });
+    } catch (e) {
+      errors.push(`purchaser: ${e instanceof Error ? e.message : String(e)}`);
+    }
   }
 
   if (errors.length) throw new Error(errors.join("; "));
@@ -206,18 +218,24 @@ export async function sendGiftCardStaffNotice(card: GiftCardEmailRow): Promise<v
   const to = process.env["GIFT_CARD_NOTIFY_EMAIL"] ?? "ari@koshernosh.com";
   const amount = formatCents(card.amount_cents);
   const site = GIFT_CARD_SITE_LABEL[card.source_site as GiftCardSite] ?? card.source_site;
+  const manual = manualMethodLabel(card.payment_meta);
+  const emailed = !!(card.recipient_email || card.purchaser_email);
   const lines = [
-    `A ${amount} gift card was just sold online (${site}).`,
+    manual
+      ? `A ${amount} gift card was just issued by staff (paid by: ${manual}).`
+      : `A ${amount} gift card was just sold online (${site}).`,
     "",
     `Card number: ${card.card_number}`,
     `Amount to load: ${amount}`,
-    `Purchaser: ${card.purchaser_name} <${card.purchaser_email}>${card.purchaser_phone ? ` ${card.purchaser_phone}` : ""}`,
+    `Purchaser: ${card.purchaser_name}${card.purchaser_email ? ` <${card.purchaser_email}>` : ""}${card.purchaser_phone ? ` ${card.purchaser_phone}` : ""}`,
     `Payment reference: ${card.payment_reference}`,
     "",
     "ACTION: In Biyo, open Gift Cards, enter the card number above, choose Add Funds,",
     `and load ${amount}. Then mark it loaded at ${SITE_URL}/admin/gift-cards`,
     "",
-    "The customer already has the card. It will not scan at the register until it is loaded.",
+    emailed
+      ? "The customer already has the card. It will not scan at the register until it is loaded."
+      : "Not emailed: print it from the admin screen. It will not scan at the register until it is loaded.",
   ];
   await resendSend({
     to,
@@ -225,4 +243,115 @@ export async function sendGiftCardStaffNotice(card: GiftCardEmailRow): Promise<v
     html: `<pre style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:15px;line-height:1.6;white-space:pre-wrap;">${esc(lines.join("\n"))}</pre>`,
     text: lines.join("\n"),
   });
+}
+
+export type ManualGiftCardInput = {
+  requestId: string;
+  amountCents: number;
+  paidBy: ManualPaymentMethod;
+  paymentNote?: string | null;
+  callerName: string;
+  callerEmail?: string | null;
+  callerPhone?: string | null;
+  recipientName?: string | null;
+  recipientEmail?: string | null;
+  giftMessage?: string | null;
+};
+
+/**
+ * Creates an already-paid card for a caller, emails whoever has an address and
+ * sends the load-in-Biyo notice. Nothing is charged here. requestId makes a
+ * repeated submit return the first card instead of creating a second one.
+ */
+export async function issueManualGiftCard(
+  db: any,
+  input: ManualGiftCardInput,
+  issuer: { userId: string; email: string | null },
+) {
+  const reference = `GC-M-${input.requestId.replace(/-/g, "").slice(0, 20).toUpperCase()}`;
+  const card: GiftCardEmailRow = {
+    card_number: "",
+    view_token: "",
+    amount_cents: input.amountCents,
+    source_site: "takeout",
+    purchaser_name: input.callerName,
+    purchaser_email: input.callerEmail || "",
+    purchaser_phone: input.callerPhone || null,
+    recipient_name: input.recipientName || null,
+    recipient_email: input.recipientEmail || null,
+    gift_message: input.giftMessage || null,
+    payment_reference: reference,
+    payment_meta: {
+      processor: "manual",
+      method: input.paidBy,
+      note: input.paymentNote || null,
+      issuedBy: issuer.userId,
+      issuedByEmail: issuer.email,
+    },
+  };
+
+  let id: string | null = null;
+  for (let attempt = 0; attempt < 5 && !id; attempt++) {
+    card.card_number = generateCardNumber();
+    card.view_token = generateViewToken();
+    const { data, error } = await db
+      .from("gift_cards")
+      .insert({ ...card, status: "paid", paid_at: new Date().toISOString() })
+      .select("id")
+      .single();
+    if (data) {
+      id = data.id;
+      break;
+    }
+    if (error?.code !== "23505") return { ok: false as const, error: error?.message ?? "Could not create the card." };
+    const { data: existing } = await db
+      .from("gift_cards")
+      .select("card_number, view_token")
+      .eq("payment_reference", reference)
+      .maybeSingle();
+    if (existing) {
+      return {
+        ok: true as const,
+        alreadyCreated: true,
+        cardNumber: existing.card_number as string,
+        viewToken: existing.view_token as string,
+        emailedTo: [] as string[],
+        emailError: null,
+        noticeError: null,
+      };
+    }
+  }
+  if (!id) return { ok: false as const, error: "Could not create the card. Please try again." };
+
+  const addresses = [card.recipient_email, card.purchaser_email].filter((a): a is string => !!a);
+  let emailError: string | null = null;
+  if (addresses.length) {
+    try {
+      await sendGiftCardEmails(card);
+      await db.from("gift_cards").update({ emailed_at: new Date().toISOString() }).eq("id", id);
+    } catch (e) {
+      emailError = e instanceof Error ? e.message : String(e);
+      await db.from("gift_cards").update({ email_error: emailError }).eq("id", id);
+    }
+  }
+  let noticeError: string | null = null;
+  try {
+    await sendGiftCardStaffNotice(card);
+  } catch (e) {
+    noticeError = e instanceof Error ? e.message : String(e);
+    await db.from("system_alerts").insert({
+      kind: "gift_card_notice_failed",
+      message: `A gift card was issued but the "Load in Biyo" email failed (${reference}). Load it from Admin → Gift cards. ${noticeError}`,
+      details: { giftCardId: id, amountCents: input.amountCents },
+    });
+  }
+  return {
+    ok: true as const,
+    alreadyCreated: false,
+    cardNumber: card.card_number,
+    viewToken: card.view_token,
+    emailedTo: emailError ? [] : addresses,
+    emailError,
+    noticeError,
+  };
 }

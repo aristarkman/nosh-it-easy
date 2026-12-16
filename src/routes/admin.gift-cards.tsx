@@ -10,7 +10,14 @@ import {
   setGiftCardBiyoLoaded,
   voidGiftCard,
 } from "@/lib/gift-cards.functions";
-import { GIFT_CARD_SITE_LABEL, formatCents, type GiftCardSite } from "@/lib/gift-cards";
+import {
+  GIFT_CARD_SITE_LABEL,
+  MANUAL_PAYMENT_METHODS,
+  formatCents,
+  type GiftCardSite,
+  type ManualPaymentMethod,
+} from "@/lib/gift-cards";
+import { SendGiftCardForm } from "@/components/send-gift-card-form";
 
 export const Route = createFileRoute("/admin/gift-cards")({
   head: () => ({ meta: [{ title: "Gift cards — Admin" }] }),
@@ -29,6 +36,9 @@ type Card = {
   recipient_name: string | null;
   recipient_email: string | null;
   payment_reference: string;
+  view_token: string;
+  manual_method: string | null;
+  issued_by: string | null;
   paid_at: string | null;
   emailed_at: string | null;
   email_error: string | null;
@@ -51,6 +61,7 @@ function GiftCardsAdmin() {
   const [filter, setFilter] = useState<"queue" | "all">("queue");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
   async function token() {
     const { data } = await supabase.auth.getSession();
@@ -105,7 +116,16 @@ function GiftCardsAdmin() {
           hand: in Biyo open Gift Cards, enter the card number, choose Add Funds, load the amount,
           then press “Mark loaded” here. A card will not scan at the register until it is loaded.
         </p>
+        <button
+          type="button"
+          onClick={() => setSending((v) => !v)}
+          className="mt-3 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
+        >
+          {sending ? "Close" : "Send a gift card"}
+        </button>
       </div>
+
+      {sending && <SendGiftCardForm onCreated={load} />}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat
@@ -116,7 +136,9 @@ function GiftCardsAdmin() {
         <Stat label="Active cards" value={String(active.length)} />
         <Stat
           label="Total sold"
-          value={formatCents(active.reduce((s, c) => s + c.amount_cents, 0))}
+          value={formatCents(
+            active.reduce((s, c) => s + (c.manual_method === "comp" ? 0 : c.amount_cents), 0),
+          )}
         />
       </div>
 
@@ -187,6 +209,12 @@ function GiftCardsAdmin() {
                       {GIFT_CARD_SITE_LABEL[c.source_site as GiftCardSite] ?? c.source_site}
                     </div>
                     <div>{c.payment_reference}</div>
+                    {c.manual_method && (
+                      <div className="mt-1 font-bold text-foreground">
+                        Staff: {MANUAL_PAYMENT_METHODS[c.manual_method as ManualPaymentMethod] ?? c.manual_method}
+                        {c.issued_by ? <div className="font-normal">{c.issued_by}</div> : null}
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs">
                     {c.status === "void" ? (
@@ -225,6 +253,9 @@ function GiftCardsAdmin() {
                         >
                           {c.biyo_loaded_at ? "Undo loaded" : "Mark loaded"}
                         </button>
+                        <a href={`/gift-card/${c.view_token}`} target="_blank" rel="noopener" className={btn}>
+                          Open / print
+                        </a>
                         <button
                           disabled={busy === c.id}
                           className={btn}
