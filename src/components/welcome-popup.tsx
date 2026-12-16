@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Gift } from "lucide-react";
+import { isOnGiftCardSection } from "@/lib/welcome-popup-rules";
 
 const DISMISS_KEY = "kn-welcome-dismissed";
 const SKIP_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password", "/admin", "/tablet", "/dispatch", "/staff", "/checkout", "/gift-card"];
@@ -31,7 +32,17 @@ export function WelcomePopup() {
     if (authed !== false) return;
     if (SKIP_PATHS.some((p) => pathname.startsWith(p))) return;
     if (typeof window !== "undefined" && sessionStorage.getItem(DISMISS_KEY)) return;
-    const t = setTimeout(() => setOpen(true), 400);
+    const t = setTimeout(() => {
+      // Checked when it's about to open: don't interrupt a gift card purchase.
+      const section = document.getElementById("gift-cards");
+      const onGiftCards = isOnGiftCardSection({
+        hash: window.location.hash,
+        scrollY: window.scrollY,
+        viewportHeight: window.innerHeight,
+        sectionTop: section ? section.getBoundingClientRect().top : null,
+      });
+      if (!onGiftCards) setOpen(true);
+    }, 400);
     return () => clearTimeout(t);
   }, [authed, pathname]);
 
