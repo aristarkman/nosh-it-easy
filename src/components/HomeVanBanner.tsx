@@ -2,7 +2,17 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import vanAsset from "../assets/van.json.asset.json";
 
 const Lottie = lazy(() =>
-  import("lottie-react").then((m) => ({ default: m.default })),
+  import("lottie-react").then((m) => {
+    // CommonJS interop can wrap the component in a second default export.
+    let component: unknown = m.default;
+    if (typeof component === "object" && component !== null && "default" in component) {
+      component = component.default;
+    }
+    if (typeof component !== "function") {
+      throw new Error("The delivery animation could not be loaded.");
+    }
+    return { default: component as typeof m.default };
+  }),
 );
 
 export function HomeVanBanner() {
