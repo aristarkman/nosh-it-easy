@@ -257,15 +257,28 @@ export function GiftCardPurchase({ from, eager }: { from?: GiftCardSite; eager?:
                   maxLength={200}
                   className={inputCls}
                 />
+                <input
+                  value={purchaserName}
+                  onChange={(e) => setPurchaserName(e.target.value)}
+                  placeholder="From (your name)"
+                  aria-label="From (your name)"
+                  autoComplete="name"
+                  maxLength={80}
+                  className={inputCls}
+                />
                 <textarea
                   value={giftMessage}
                   onChange={(e) => setGiftMessage(e.target.value)}
-                  placeholder="Add a message (optional)"
+                  placeholder="Your message to them (optional)"
                   aria-label="Gift message"
                   maxLength={300}
                   rows={3}
                   className={inputCls}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Their email will say “{purchaserName.trim() || "Your name"} sent you a{" "}
+                  {amountValid ? formatCents(finalCents) : ""} gift card”, with your message.
+                </p>
               </div>
             )}
           </fieldset>
@@ -273,15 +286,17 @@ export function GiftCardPurchase({ from, eager }: { from?: GiftCardSite; eager?:
           <fieldset>
             <legend className="mb-2 text-sm font-bold">Your details</legend>
             <div className="grid gap-3">
-              <input
-                value={purchaserName}
-                onChange={(e) => setPurchaserName(e.target.value)}
-                placeholder="Your name"
-                aria-label="Your name"
-                autoComplete="name"
-                maxLength={80}
-                className={inputCls}
-              />
+              {!forSomeone && (
+                <input
+                  value={purchaserName}
+                  onChange={(e) => setPurchaserName(e.target.value)}
+                  placeholder="Your name"
+                  aria-label="Your name"
+                  autoComplete="name"
+                  maxLength={80}
+                  className={inputCls}
+                />
+              )}
               <input
                 value={purchaserEmail}
                 onChange={(e) => setPurchaserEmail(e.target.value)}
