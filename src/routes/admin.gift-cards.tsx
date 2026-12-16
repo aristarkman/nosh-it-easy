@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   listGiftCards,
   resendGiftCardEmail,
+  sendGiftCardLoadNotice,
   setGiftCardBiyoLoaded,
   voidGiftCard,
 } from "@/lib/gift-cards.functions";
@@ -44,6 +45,7 @@ function GiftCardsAdmin() {
   const doList = useServerFn(listGiftCards);
   const doLoaded = useServerFn(setGiftCardBiyoLoaded);
   const doResend = useServerFn(resendGiftCardEmail);
+  const doNotice = useServerFn(sendGiftCardLoadNotice);
   const doVoid = useServerFn(voidGiftCard);
   const [cards, setCards] = useState<Card[] | null>(null);
   const [filter, setFilter] = useState<"queue" | "all">("queue");
@@ -236,6 +238,21 @@ function GiftCardsAdmin() {
                         >
                           Resend email
                         </button>
+                        {!c.biyo_loaded_at && (
+                          <button
+                            disabled={busy === c.id}
+                            className={btn}
+                            onClick={() =>
+                              run(
+                                c.id,
+                                (t) => doNotice({ data: { accessToken: t, id: c.id } }),
+                                "Load notice sent",
+                              )
+                            }
+                          >
+                            Email load notice
+                          </button>
+                        )}
                         <button
                           disabled={busy === c.id}
                           className={btn}
