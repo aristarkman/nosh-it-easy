@@ -1,6 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import vanAsset from "../assets/van.json.asset.json";
 
+// Depending on how the bundler pre-processes lottie-react, its default export
+// arrives either as the component itself or wrapped once more as
+// `{ default: Component }`. React.lazy throws "Lazy element type must resolve
+// to a class or function" on the wrapped shape, taking the whole page down,
+// so unwrap it here.
 const Lottie = lazy(() =>
   import("lottie-react").then((m) => {
     // CommonJS interop can wrap the component in a second default export.

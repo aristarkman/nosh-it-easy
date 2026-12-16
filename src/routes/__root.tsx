@@ -203,7 +203,7 @@ function RootComponent() {
             <Outlet />
           </main>
           {!isChromeless && (
-          <footer className="mt-16 border-t border-border bg-card/60">
+          <footer className="mt-16 border-t border-border bg-card/60 print:hidden">
             <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-muted-foreground">
               <div className="flex flex-wrap items-baseline justify-between gap-4">
                 <div>
@@ -213,6 +213,7 @@ function RootComponent() {
                 <div className="text-right text-xs uppercase tracking-widest">
                   <div>Glen Rock · Cresskill</div>
                   <div className="mt-2 flex justify-end gap-4 normal-case tracking-normal">
+                    <Link to="/gift-cards" className="hover:text-primary">Gift Cards</Link>
                     <Link to="/privacy" className="hover:text-primary">Privacy</Link>
                     <Link to="/terms" className="hover:text-primary">Terms</Link>
                   </div>

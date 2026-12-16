@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { MapPin, Clock, Phone, ArrowRight } from "lucide-react";
+import { MapPin, Clock, Phone, ArrowRight, ArrowDown, Gift, Mail } from "lucide-react";
 import { LOCATIONS, useOrder, type LocationId } from "@/lib/order-context";
 import { useStoreHours } from "@/lib/use-store-hours";
 import { HomeVanBanner } from "@/components/HomeVanBanner";
+import { GiftCardPurchase } from "@/components/gift-card-purchase";
 
 
 export const Route = createFileRoute("/")({
@@ -50,7 +51,7 @@ function LocationPick() {
             Choose your location
           </h2>
         </div>
-        <section className="grid gap-4 sm:grid-cols-2">
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {LOCATIONS.map((l) => {
             const active = l.id === location;
             const open = loaded ? isOpenNow(l.id) : null;
@@ -58,11 +59,11 @@ function LocationPick() {
               <button
                 key={l.id}
                 onClick={() => choose(l.id)}
-                className={`group relative overflow-hidden rounded-2xl border bg-card p-6 text-left transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[var(--shadow-pop)] ${
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 text-left transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[var(--shadow-pop)] ${
                   active ? "border-primary ring-2 ring-primary/30" : "border-border"
                 }`}
               >
-                <div className="flex items-start justify-between">
+                <div className="flex w-full items-start justify-between">
                   <div>
                     <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
                       The Kosher Nosh
@@ -88,7 +89,7 @@ function LocationPick() {
                     <Phone className="size-4 text-primary" /> {l.phone}
                   </li>
                 </ul>
-                <div className="mt-6 flex items-center justify-between">
+                <div className="mt-auto flex w-full items-center justify-between pt-6">
                   <span className="text-sm font-bold uppercase tracking-wider text-foreground">
                     Order from {l.name}
                   </span>
@@ -97,6 +98,30 @@ function LocationPick() {
               </button>
             );
           })}
+          <a
+            href="#gift-cards"
+            className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-foreground p-6 text-left text-background transition hover:-translate-y-0.5 hover:border-primary hover:shadow-[var(--shadow-pop)] sm:col-span-2 lg:col-span-1"
+          >
+            <div className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
+              The Kosher Nosh
+            </div>
+            <h3 className="mt-1 font-display text-3xl tracking-wide">Digital Gift Card</h3>
+            <ul className="mt-5 space-y-2 text-sm text-background/70">
+              <li className="flex items-center gap-2">
+                <Mail className="size-4 text-primary" /> Emailed instantly, ready to print
+              </li>
+              <li className="flex items-center gap-2">
+                <Gift className="size-4 text-primary" /> $10 to $500, no expiration or fees
+              </li>
+              <li className="flex items-center gap-2">
+                <MapPin className="size-4 text-primary" /> Good at Glen Rock &amp; Cresskill
+              </li>
+            </ul>
+            <div className="mt-auto flex items-center justify-between pt-6">
+              <span className="text-sm font-bold uppercase tracking-wider">Buy a gift card</span>
+              <ArrowDown className="size-5 text-primary transition group-hover:translate-y-1" />
+            </div>
+          </a>
         </section>
 
         <p className="mt-10 text-center text-xs text-muted-foreground">
@@ -107,6 +132,25 @@ function LocationPick() {
           .
         </p>
       </div>
+
+      {/* Digital gift cards: bought right here, no click-through */}
+      <section id="gift-cards" className="scroll-mt-32 border-t border-border bg-card/40">
+        <div className="mx-auto max-w-5xl px-4 py-14">
+          <div className="mb-8 text-center">
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
+              Give the gift of deli
+            </span>
+            <h2 className="mt-2 font-display text-4xl tracking-wide sm:text-5xl">
+              Digital gift cards
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+              Buy one right here. It is emailed instantly, ready to print, and good at both
+              locations with no expiration date and no fees.
+            </p>
+          </div>
+          <GiftCardPurchase />
+        </div>
+      </section>
     </div>
   );
 }

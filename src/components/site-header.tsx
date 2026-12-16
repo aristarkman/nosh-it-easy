@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ShoppingBag, MapPin, Phone, User, ShoppingCart } from "lucide-react";
+import { ShoppingBag, MapPin, Phone, User, ShoppingCart, Gift } from "lucide-react";
 import { useOrder, LOCATIONS } from "@/lib/order-context";
 import { useCustomerAuth } from "@/lib/customer-auth";
 import logo from "@/assets/kosher-nosh-logo.png";
@@ -14,7 +14,7 @@ export function SiteHeader() {
 
 
   return (
-    <header className="sticky top-0 z-40 bg-background">
+    <header className="sticky top-0 z-40 bg-background print:hidden">
       {/* Announcement bar — koshernosh.com style */}
       <div className="bg-primary text-primary-foreground">
         <div className="mx-auto max-w-6xl px-4 py-2 text-center text-xs font-semibold tracking-wide sm:text-sm">
@@ -57,6 +57,14 @@ export function SiteHeader() {
                 <span className="text-muted-foreground">· change</span>
               </Link>
             )}
+            <Link
+              to="/gift-cards"
+              aria-label="Gift cards"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold transition hover:border-primary"
+            >
+              <Gift className="size-3.5" />
+              <span className="hidden sm:inline">Gift Cards</span>
+            </Link>
             <Link
               to={auth.authed ? "/account" : "/login"}
               className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold transition hover:border-primary"
