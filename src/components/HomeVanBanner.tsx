@@ -8,14 +8,15 @@ import vanAsset from "../assets/van.json.asset.json";
 // so unwrap it here.
 const Lottie = lazy(() =>
   import("lottie-react").then((m) => {
-    const mod = m as unknown as { default: unknown };
-    const inner =
-      typeof mod.default === "function"
-        ? mod.default
-        : (mod.default as { default?: unknown } | undefined)?.default;
-    return {
-      default: (typeof inner === "function" ? inner : () => null) as typeof m.default,
-    };
+    // CommonJS interop can wrap the component in a second default export.
+    let component: unknown = m.default;
+    if (typeof component === "object" && component !== null && "default" in component) {
+      component = component.default;
+    }
+    if (typeof component !== "function") {
+      throw new Error("The delivery animation could not be loaded.");
+    }
+    return { default: component as typeof m.default };
   }),
 );
 

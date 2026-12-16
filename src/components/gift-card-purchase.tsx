@@ -373,6 +373,8 @@ export function GiftCardPurchase({ from, eager }: { from?: GiftCardSite; eager?:
             Gift cards are non-refundable and not redeemable for cash except where required by law.
             Lost or stolen cards will not be replaced.
           </p>
+          {/* iPOSpays FTD requires a button with id payButton in scope */}
+          <button id="payButton" type="button" className="hidden" aria-hidden />
         </form>
       </div>
     </>
