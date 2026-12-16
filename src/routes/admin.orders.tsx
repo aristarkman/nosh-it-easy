@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { LOCATIONS, fmt, type CartLine } from "@/lib/order-context";
 import { RefundDialog } from "@/components/refund-dialog";
-import { RotateCcw, Search, ChevronDown, ChevronRight } from "lucide-react";
+import { ReceiptDialog } from "@/components/receipt-dialog";
+import type { ReceiptOrder } from "@/lib/receipt";
+import { RotateCcw, Search, ChevronDown, ChevronRight, Receipt } from "lucide-react";
 
 export const Route = createFileRoute("/admin/orders")({
   head: () => ({ meta: [{ title: "Orders — Admin" }] }),
@@ -38,6 +40,9 @@ function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState<(typeof STATUSES)[number]>("all");
   const [search, setSearch] = useState("");
   const [refundOrder, setRefundOrder] = useState<Order | null>(null);
+  const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
+  // Search matches from any date, so old orders can still get a receipt.
+  const [olderMatches, setOlderMatches] = useState<Order[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -75,9 +80,31 @@ function AdminOrdersPage() {
     };
   }, [days]);
 
+  useEffect(() => {
+    setOlderMatches([]);
+    // Strip characters that have meaning in PostgREST filter syntax.
+    const q = search.replace(/[,()%*\\:"]/g, " ").trim();
+    if (q.length < 3) return;
+    let stale = false;
+    const timer = window.setTimeout(async () => {
+      const { data } = await supabase
+        .from("orders")
+        .select("*")
+        .or(`order_number.ilike.%${q}%,customer_name.ilike.%${q}%,customer_phone.ilike.%${q}%`)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (!stale) setOlderMatches((data ?? []) as unknown as Order[]);
+    }, 350);
+    return () => {
+      stale = true;
+      window.clearTimeout(timer);
+    };
+  }, [search]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return orders.filter((o) => {
+    const seen = new Set(orders.map((o) => o.id));
+    return [...orders, ...olderMatches.filter((o) => !seen.has(o.id))].filter((o) => {
       if (locFilter !== "all" && o.location_id !== locFilter) return false;
       if (statusFilter !== "all" && o.status !== statusFilter) return false;
       if (q) {
@@ -86,7 +113,7 @@ function AdminOrdersPage() {
       }
       return true;
     });
-  }, [orders, locFilter, statusFilter, search]);
+  }, [orders, olderMatches, locFilter, statusFilter, search]);
 
   const toggle = (id: string) =>
     setExpanded((prev) => {
@@ -121,7 +148,7 @@ function AdminOrdersPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by order #, name, or phone"
+            placeholder="Search all orders by order #, name, or phone"
             className="w-full rounded-full border border-border bg-card py-2 pl-9 pr-4 text-sm"
           />
         </div>
@@ -177,6 +204,7 @@ function AdminOrdersPage() {
                       {new Date(o.created_at).toLocaleString([], {
                         month: "short",
                         day: "numeric",
+                        year: "2-digit",
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
@@ -208,6 +236,12 @@ function AdminOrdersPage() {
                         </div>
                       )}
                     </div>
+                    <button
+                      onClick={() => setReceiptOrder(o)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-bold uppercase tracking-wider hover:border-primary hover:text-primary"
+                    >
+                      <Receipt className="size-3.5" /> Receipt
+                    </button>
                     <button
                       onClick={() => setRefundOrder(o)}
                       disabled={!canRefund}
@@ -259,6 +293,13 @@ function AdminOrdersPage() {
           </div>
         )}
       </div>
+
+      {receiptOrder && (
+        <ReceiptDialog
+          order={receiptOrder as unknown as ReceiptOrder & { id: string }}
+          onClose={() => setReceiptOrder(null)}
+        />
+      )}
 
       {refundOrder && (
         <RefundDialog
