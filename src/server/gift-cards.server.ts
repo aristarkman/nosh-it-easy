@@ -128,19 +128,27 @@ async function resendSend(payload: {
 }): Promise<void> {
   const apiKey = process.env["RESEND_API_KEY"];
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: FROM_ADDRESS,
-      to: [payload.to],
-      subject: payload.subject,
-      html: payload.html,
-      text: payload.text,
-      ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
-    }),
-    signal: AbortSignal.timeout(20_000),
+  const body = JSON.stringify({
+    from: FROM_ADDRESS,
+    to: [payload.to],
+    subject: payload.subject,
+    html: payload.html,
+    text: payload.text,
+    ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
   });
+  // A card's emails go out back to back, which can trip Resend's per-second
+  // limit. A 429 means nothing was sent, so it is safe to wait and retry.
+  let res!: Response;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body,
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.status !== 429 || attempt === 3) break;
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1100));
+  }
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { message?: string };
     throw new Error(`Resend error [${res.status}]: ${data?.message ?? "send failed"}`);

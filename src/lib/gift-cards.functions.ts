@@ -162,7 +162,14 @@ export const purchaseGiftCard = createServerFn({ method: "POST" })
     try {
       await gc.sendGiftCardStaffNotice(card);
     } catch (e) {
-      console.error("gift card staff notice failed:", e instanceof Error ? e.message : e);
+      const message = e instanceof Error ? e.message : String(e);
+      console.error("gift card staff notice failed:", message);
+      // Don't let a sold card go unnoticed: the card won't scan until loaded.
+      await supabaseAdmin.from("system_alerts").insert({
+        kind: "gift_card_notice_failed",
+        message: `A gift card was sold but the "Load in Biyo" email failed (${paymentReference}). Load it from Admin → Gift cards. ${message}`,
+        details: { giftCardId: row.id, amountCents: data.amountCents } as never,
+      });
     }
 
     return { ok: true as const, viewToken: row.view_token };
@@ -263,6 +270,28 @@ export const resendGiftCardEmail = createServerFn({ method: "POST" })
       .from("gift_cards")
       .update({ emailed_at: new Date().toISOString(), email_error: null })
       .eq("id", data.id);
+    return { ok: true as const };
+  });
+
+export const sendGiftCardLoadNotice = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => AdminCardSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { requireAdminByToken } = await import("@/server/admin-guard.server");
+    const admin = await requireAdminByToken(data.accessToken);
+    if (!admin.ok) return { ok: false as const, error: admin.error };
+    const { data: card } = await admin.supabaseAdmin
+      .from("gift_cards")
+      .select(EMAIL_COLUMNS)
+      .eq("id", data.id)
+      .eq("status", "paid")
+      .maybeSingle();
+    if (!card) return { ok: false as const, error: "Card not found or not active" };
+    const { sendGiftCardStaffNotice } = await import("@/server/gift-cards.server");
+    try {
+      await sendGiftCardStaffNotice(card);
+    } catch (e) {
+      return { ok: false as const, error: e instanceof Error ? e.message : String(e) };
+    }
     return { ok: true as const };
   });
 
