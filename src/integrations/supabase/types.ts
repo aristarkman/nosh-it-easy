@@ -1334,6 +1334,27 @@ export type Database = {
           },
         ]
       }
+      site_announcement: {
+        Row: {
+          enabled: boolean
+          id: boolean
+          message: string
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: boolean
+          message?: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: boolean
+          message?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sms_subscribers: {
         Row: {
           confirmation_sent_at: string | null

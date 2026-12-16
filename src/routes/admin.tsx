@@ -77,6 +77,7 @@ const GROUPS: NavGroup[] = [
       { to: "/admin/marketing-contacts", label: "Marketing Emails", icon: Mail, adminOnly: true },
       { to: "/admin/marketing", label: "Marketing SMS", icon: MessageSquare, adminOnly: true },
       { to: "/admin/promos", label: "Promo codes", icon: Tag, adminOnly: true },
+      { to: "/admin/announcement", label: "Announcement bar", icon: Megaphone, adminOnly: true },
     ],
   },
   {
