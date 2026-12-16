@@ -1,13 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { GIFT_CARD_MAX_CENTS, GIFT_CARD_MIN_CENTS, GIFT_CARD_SITES } from "@/lib/gift-cards";
+import {
+  GIFT_CARD_MAX_CENTS,
+  GIFT_CARD_MIN_CENTS,
+  GIFT_CARD_SITES,
+  MANUAL_PAYMENT_METHODS,
+  type ManualPaymentMethod,
+} from "@/lib/gift-cards";
 
 // Gift cards are issued entirely on the server: the browser sends a one-time
 // payment token and the purchase details, and never chooses the card number,
 // the amount charged vs. loaded, or the paid status.
 
 const EMAIL_COLUMNS =
-  "card_number, view_token, amount_cents, source_site, purchaser_name, purchaser_email, purchaser_phone, recipient_name, recipient_email, gift_message, payment_reference";
+  "card_number, view_token, amount_cents, source_site, purchaser_name, purchaser_email, purchaser_phone, recipient_name, recipient_email, gift_message, payment_reference, payment_meta";
 
 const PurchaseSchema = z.object({
   paymentTokenId: z.string().min(8).max(500),
@@ -215,13 +221,24 @@ export const listGiftCards = createServerFn({ method: "POST" })
     const { data: cards, error } = await admin.supabaseAdmin
       .from("gift_cards")
       .select(
-        "id, card_number, amount_cents, status, source_site, purchaser_name, purchaser_email, purchaser_phone, recipient_name, recipient_email, payment_reference, paid_at, emailed_at, email_error, biyo_loaded_at, voided_at, void_reason, created_at",
+        "view_token, payment_meta, id, card_number, amount_cents, status, source_site, purchaser_name, purchaser_email, purchaser_phone, recipient_name, recipient_email, payment_reference, paid_at, emailed_at, email_error, biyo_loaded_at, voided_at, void_reason, created_at",
       )
       .in("status", ["paid", "void"])
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) return { ok: false as const, error: error.message };
-    return { ok: true as const, cards: cards ?? [] };
+    return {
+      ok: true as const,
+      cards: (cards ?? []).map(({ payment_meta, ...card }) => {
+        const meta = payment_meta as { processor?: string; method?: string; issuedByEmail?: string } | null;
+        const manual = meta?.processor === "manual";
+        return {
+          ...card,
+          manual_method: manual ? (meta?.method ?? null) : null,
+          issued_by: manual ? (meta?.issuedByEmail ?? null) : null,
+        };
+      }),
+    };
   });
 
 export const setGiftCardBiyoLoaded = createServerFn({ method: "POST" })
@@ -255,6 +272,9 @@ export const resendGiftCardEmail = createServerFn({ method: "POST" })
       .eq("status", "paid")
       .maybeSingle();
     if (!card) return { ok: false as const, error: "Card not found or not active" };
+    if (!card.recipient_email && !card.purchaser_email) {
+      return { ok: false as const, error: "This card has no email address. Use Open / print instead." };
+    }
     const { sendGiftCardEmails } = await import("@/server/gift-cards.server");
     try {
       await sendGiftCardEmails(card);
@@ -293,6 +313,38 @@ export const sendGiftCardLoadNotice = createServerFn({ method: "POST" })
       return { ok: false as const, error: e instanceof Error ? e.message : String(e) };
     }
     return { ok: true as const };
+  });
+
+const optionalEmail = z.union([z.literal(""), z.string().trim().toLowerCase().email().max(200)]).optional();
+
+const ManualCardSchema = AdminSchema.extend({
+  requestId: z.string().uuid(),
+  amountCents: z.number().int().min(GIFT_CARD_MIN_CENTS).max(GIFT_CARD_MAX_CENTS),
+  paidBy: z.enum(Object.keys(MANUAL_PAYMENT_METHODS) as [ManualPaymentMethod, ...ManualPaymentMethod[]]),
+  paymentNote: z.string().trim().max(100).optional(),
+  callerName: z.string().trim().min(1).max(80),
+  callerEmail: optionalEmail,
+  callerPhone: z.string().trim().max(32).optional(),
+  recipientName: z.string().trim().max(80).optional(),
+  recipientEmail: optionalEmail,
+  giftMessage: z.string().trim().max(300).optional(),
+});
+
+// Admin only: creates a spendable card without charging online, for payments
+// already taken by phone, at the counter, or given away.
+export const sendGiftCardForCaller = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => ManualCardSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { requireAdminByToken } = await import("@/server/admin-guard.server");
+    const admin = await requireAdminByToken(data.accessToken);
+    if (!admin.ok) return { ok: false as const, error: admin.error };
+    const { data: user } = await admin.supabaseAdmin.auth.getUser(data.accessToken);
+    const { issueManualGiftCard } = await import("@/server/gift-cards.server");
+    const { accessToken: _token, ...input } = data;
+    return issueManualGiftCard(admin.supabaseAdmin, input, {
+      userId: admin.userId,
+      email: user?.user?.email ?? null,
+    });
   });
 
 // Voiding only disables the printable page and flags the card here. It does
