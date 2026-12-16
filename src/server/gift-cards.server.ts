@@ -67,7 +67,7 @@ export type GiftCardEmailRow = {
 function cardEmailHtml(card: GiftCardEmailRow, intro: string): string {
   const url = giftCardUrl(card.view_token);
   const message = card.gift_message
-    ? `<p style="margin:20px 0 0;padding:16px;border-left:3px solid ${GOLD};background:#faf7f0;font-style:italic;color:#333;">${esc(card.gift_message).replace(/\n/g, "<br>")}</p>`
+    ? `<p style="margin:20px 0 0;padding:16px;border-left:3px solid ${GOLD};background:#faf7f0;font-style:italic;color:#333;">${esc(card.gift_message).replace(/\n/g, "<br>")}<span style="display:block;margin-top:8px;font-style:normal;font-weight:700;">From ${esc(card.purchaser_name)}</span></p>`
     : "";
   return `<!doctype html>
 <html>
@@ -75,9 +75,11 @@ function cardEmailHtml(card: GiftCardEmailRow, intro: string): string {
     <table role="presentation" width="100%" style="background:#f4f4f5;padding:32px 16px;">
       <tr><td align="center">
         <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+          <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:24px 32px 18px;text-align:center;">
+            <img src="${SITE_URL}/gift-card-email-logo.png" width="360" alt="The Famous Kosher Nosh" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border:0;">
+          </td></tr>
           <tr><td style="background:#000000;padding:28px 32px;text-align:center;">
-            <div style="color:#ffffff;font-size:22px;font-weight:700;">The Famous Kosher Nosh</div>
-            <div style="color:${GOLD};font-size:26px;font-weight:700;letter-spacing:4px;margin-top:8px;">GIFT CARD</div>
+            <div style="color:${GOLD};font-size:26px;font-weight:700;letter-spacing:4px;">GIFT CARD</div>
             <div style="color:#ffffff;font-size:40px;font-weight:800;margin-top:10px;">${formatCents(card.amount_cents)}</div>
           </td></tr>
           <tr><td style="padding:28px 32px;">
@@ -110,7 +112,7 @@ function cardEmailHtml(card: GiftCardEmailRow, intro: string): string {
 function cardEmailText(card: GiftCardEmailRow, intro: string): string {
   return [
     intro.replace(/<[^>]+>/g, ""),
-    card.gift_message ? `\n"${card.gift_message}"` : "",
+    card.gift_message ? `\n"${card.gift_message}"\nFrom ${card.purchaser_name}` : "",
     `\nThe Kosher Nosh gift card: ${formatCents(card.amount_cents)}`,
     `Card number: ${formatCardNumber(card.card_number)}`,
     `View & print: ${giftCardUrl(card.view_token)}`,
@@ -163,10 +165,9 @@ export async function sendGiftCardEmails(card: GiftCardEmailRow): Promise<void> 
   const amount = formatCents(card.amount_cents);
   const from = esc(card.purchaser_name);
   const errors: string[] = [];
-  const recipientEmail =
-    card.recipient_email && card.recipient_email !== card.purchaser_email
-      ? card.recipient_email
-      : null;
+  // Sent even if it matches the buyer's address, so "email it to someone"
+  // can be previewed by sending it to yourself.
+  const recipientEmail = card.recipient_email || null;
 
   if (recipientEmail) {
     const hello = card.recipient_name ? `Hi ${esc(card.recipient_name)}, ` : "";
